@@ -21,7 +21,7 @@ const getMovieDetail = (req, res) => {
 };
 
 const getMovies = (req, res) => {
-  movieService.getAllMovies((err, results) => {
+  movieService.getAllMovies(req.query, (err, results) => {
     if (err) {
       res.status(500).json({
         message: "Error ambil data",

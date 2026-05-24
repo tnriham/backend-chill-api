@@ -1,8 +1,40 @@
 const db = require("../config/database");
 
-const getAllMovies = (callback) => {
-  const query = "SELECT * FROM movies";
-  db.query(query, callback);
+const getAllMovies = (queryParams, callback) => {
+  const { genre, search, sortBy, order } = queryParams;
+
+  let query = "SELECT * FROM movies";
+  const values = [];
+  const conditions = [];
+
+  // FILTER GENRE
+  if (genre) {
+    conditions.push("genre = ?");
+    values.push(genre);
+  }
+
+  // SEARCH TITLE
+  if (search) {
+    conditions.push("title LIKE ?");
+    values.push(`%${search}%`);
+  }
+
+  // WHERE
+  if (conditions.length > 0) {
+    query += " WHERE " + conditions.join(" AND ");
+  }
+
+  // SORT
+  if (sortBy) {
+    const allowedSort = ["title", "genre", "year", "rating"];
+    const sortOrder = order === "desc" ? "DESC" : "ASC";
+
+    if (allowedSort.includes(sortBy)) {
+      query += ` ORDER BY ${sortBy} ${sortOrder}`;
+    }
+  }
+
+  db.query(query, values, callback);
 };
 
 const getMovieById = (id, callback) => {
